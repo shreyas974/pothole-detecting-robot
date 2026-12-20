@@ -5,6 +5,10 @@ ultrasonic sensor, feels rough patches with an MPU6050, tags each one with GPS, 
 warning through a relay, and photographs it with an ESP32-CAM. You can watch everything
 on a phone dashboard: live video, a map link for each hazard, and manual driving.
 
+![Pothole detecting robot circuit diagram (Cirkit Designer)](circuit/circuit-diagram.png)
+
+*Full circuit. Open it in [Cirkit Designer](https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973) to zoom in on each pin.*
+
 ```
             ┌───── 12 V 2600 mAh (3S Li-ion) ─────────┐
             │                                         │
@@ -22,6 +26,7 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
 |---|---|
 | `PotholeRobot/PotholeRobot.ino` | Arduino UNO firmware: driving, sensing, GPS, relay, link to the camera |
 | `PotholeCam/PotholeCam.ino` | ESP32-CAM firmware: Wi-Fi dashboard, live video, photos and CSV log on microSD |
+| `circuit/circuit-diagram.png` | Picture of the full circuit (PNG, 3893 × 3714) |
 | `circuit/PotholeRobot_12V.ckt` | Cirkit Designer circuit file (File → Import in Cirkit Designer) |
 | `README.md` | This guide |
 
