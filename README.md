@@ -22,7 +22,12 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
 |---|---|
 | `PotholeRobot/PotholeRobot.ino` | Arduino UNO firmware: driving, sensing, GPS, relay, link to the camera |
 | `PotholeCam/PotholeCam.ino` | ESP32-CAM firmware: Wi-Fi dashboard, live video, photos and CSV log on microSD |
+| `circuit/PotholeRobot_12V.ckt` | Cirkit Designer circuit file (File → Import in Cirkit Designer) |
 | `README.md` | This guide |
+
+**Circuit diagram (Cirkit Designer):** <https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973>
+
+The circuit uses the JQC3F-05VDC-C 1-channel relay and the 4-pin GY-NEO6MV2 GPS board. Its wiring matches the connection list in section 4.8.
 
 ## 2. Parts list
 
@@ -170,6 +175,8 @@ If the buzzer stays on, the setting is the wrong way round.
 To drive a 12 V siren, a spray-paint marker or a pump instead, put that load and its own supply on COM/NO. The relay keeps it isolated from the logic.
 
 ### 4.8 Complete connection list (what to draw in Cirkit Designer)
+
+The finished drawing is the [Cirkit Designer project](https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973), also saved as `circuit/PotholeRobot_12V.ckt`.
 
 ```
 BATTERY+  → SWITCH → SHIELD EXT_PWR+ , BUCK IN+
