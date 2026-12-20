@@ -1,0 +1,4 @@
+*.ckt.bak
+.vscode/
+build/
+*.bin
