@@ -7,7 +7,7 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
 
 ![Pothole detecting robot circuit diagram (Cirkit Designer)](circuit/circuit-diagram.png)
 
-*Full circuit. Open it in [Cirkit Designer](https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973) to zoom in on each pin.*
+*Full circuit. Open it in [Cirkit Designer](https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973) to zoom in on each pin. Every module connects to the L293D shield. The UNO is drawn next to it with no wires because the shield plugs straight onto it.*
 
 ```
             ┌───── 12 V 2600 mAh (3S Li-ion) ─────────┐
@@ -15,7 +15,7 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
       L293D shield EXT_PWR                    Buck converter → 5.0 V rail
        (motors only)                                  │
             │                 ┌──────────┬──────────┬─┴────────┬─────────┬──────────┐
-     M1 M2 M3 M4         Arduino 5V   ESP32-CAM   HC-SR04    MPU6050    NEO-6M     Relay
+     M1 M2 M3 M4         Shield 5V    ESP32-CAM   HC-SR04    MPU6050    NEO-6M     Relay
                               │          ▲  │       A0/A1     A4/A5     TX→D0      IN←A2
                               └─ D10 ────┘  └── D9 (SoftwareSerial link, 38400)
 ```
@@ -26,7 +26,7 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
 |---|---|
 | `PotholeRobot/PotholeRobot.ino` | Arduino UNO firmware: driving, sensing, GPS, relay, link to the camera |
 | `PotholeCam/PotholeCam.ino` | ESP32-CAM firmware: Wi-Fi dashboard, live video, photos and CSV log on microSD |
-| `circuit/circuit-diagram.png` | Picture of the full circuit (PNG, 3893 × 3714) |
+| `circuit/circuit-diagram.png` | Picture of the full circuit (PNG, 3893 × 3523) |
 | `circuit/PotholeRobot_12V.ckt` | Cirkit Designer circuit file (File → Import in Cirkit Designer) |
 | `README.md` | This guide |
 
@@ -83,24 +83,28 @@ Typical current draw: motors 4 × 250 mA cruising; ESP32-CAM ~180 mA (300 mA pea
 
 ## 4. Wiring
 
-### 4.1 Pin map (UNO + L293D shield)
+### 4.1 Pin map (on the L293D shield)
+
+Plug the shield onto the UNO, then wire every module to the **shield**. No wire goes to the UNO itself.
+A0–A5, +5V and Gnd are the 3-row block in the shield's corner. D0, D9 and D10 are in the top row of pads.
+Many shields come without header pins there, so solder pins or wires on.
 
 The shield uses **D3, D4, D5, D6, D7, D8, D11 and D12** internally. Don't use them.
 
-| UNO pin | Connects to | Notes |
+| Shield pin | Connects to | Notes |
 |---|---|---|
-| D0 (RX) | NEO-6M **TX** | Hardware serial, 9600 baud. **Unplug while uploading.** Solder to the D0 pad on top of the shield |
+| D0 (RX) | NEO-6M **TX** | Hardware serial, 9600 baud. **Unplug while uploading.** Use the pad marked 0 on the shield |
 | D1 (TX) | (USB only) | Serial Monitor shows the debug lines |
-| D9 | ESP32-CAM **U0T** (GPIO1) | Servo-1 header signal pin. SoftwareSerial RX |
-| D10 | ESP32-CAM **U0R** (GPIO3) **through the divider** | Servo-2 header signal pin. SoftwareSerial TX |
+| D9 | ESP32-CAM **U0T** (GPIO1) | Use the pad marked 9 (also the signal pin of one servo header). SoftwareSerial RX |
+| D10 | ESP32-CAM **U0R** (GPIO3) **through the divider** | Use the pad marked 10 (also the signal pin of the other servo header). SoftwareSerial TX |
 | A0 | HC-SR04 **TRIG** | |
 | A1 | HC-SR04 **ECHO** | |
 | A2 | Relay **IN** | |
 | A3 | — | Spare |
 | A4 | MPU6050 **SDA** | |
 | A5 | MPU6050 **SCL** | |
-| 5V | Buck 5 V rail | Feeds the UNO and the shield logic |
-| GND | Common ground | |
+| +5V | Buck 5 V rail | Feeds the shield logic and, through the headers, the UNO |
+| Gnd | Common ground | Any Gnd pin on the shield |
 
 ### 4.2 Motors (L293D shield terminals)
 
@@ -119,9 +123,9 @@ If a wheel turns the wrong way, either swap that motor's two wires or set its `I
 | ESP32-CAM pin | Connects to |
 |---|---|
 | 5V | Buck 5 V rail |
-| GND | Common ground |
-| U0R (GPIO3) | Middle node of the divider: **UNO D10 → 1 kΩ → node → 2 kΩ → GND** |
-| U0T (GPIO1) | UNO D9 (direct; 3.3 V is read as HIGH by the UNO) |
+| GND (next to 5V, or next to VCC) | Shield Gnd. **Don't use the pin marked `GND/R`**: on many boards it is reset, and grounding it stops the ESP32-CAM from starting |
+| U0R (GPIO3) | Middle node of the divider: **shield D10 → 1 kΩ → node → 2 kΩ → GND** |
+| U0T (GPIO1) | Shield D9 (direct; 3.3 V is read as HIGH by the UNO) |
 
 ### 4.4 HC-SR04 ultrasonic
 
@@ -152,7 +156,7 @@ Board pins (GY-NEO6MV2, left to right): **VCC, RX, TX, GND** (some boards also h
 |---|---|
 | VCC | 5 V (the board has its own 3.3 V regulator, so 3.3–5 V is fine) |
 | GND | GND |
-| TX | UNO D0 (RX). Its 3.3 V signal is high enough for the UNO to read |
+| TX | Shield D0 (RX). Its 3.3 V signal is high enough for the UNO to read |
 | RX | Not connected. Never connect it to UNO D1/TX: that sends 5 V and debug text into the GPS |
 | PPS | Not connected |
 
@@ -186,15 +190,16 @@ The finished drawing is the [Cirkit Designer project](https://app.cirkitdesigner
 ```
 BATTERY+  → SWITCH → SHIELD EXT_PWR+ , BUCK IN+
 BATTERY−  → SHIELD EXT_PWR− , BUCK IN−
-BUCK OUT+ (5.0 V) → UNO 5V, ESP32-CAM 5V, HC-SR04 VCC, MPU6050 VCC, NEO-6M VCC, RELAY DC+, RELAY COM
-BUCK OUT− → UNO GND, ESP32-CAM GND, HC-SR04 GND, MPU6050 GND, NEO-6M GND, RELAY DC−, BUZZER−, R2 (2k) end
-UNO A0 → HC-SR04 TRIG          UNO A1 ← HC-SR04 ECHO
-UNO A2 → RELAY IN              RELAY NO → BUZZER+
-UNO A4 ↔ MPU6050 SDA           UNO A5 → MPU6050 SCL
-UNO D0 ← NEO-6M TX
-UNO D9 ← ESP32-CAM U0T (GPIO1)
-UNO D10 → R1 1k → node → ESP32-CAM U0R (GPIO3);  node → R2 2k → GND
+BUCK OUT+ (5.0 V) → SHIELD +5V, ESP32-CAM 5V, HC-SR04 VCC, MPU6050 VCC, NEO-6M VCC, RELAY DC+, RELAY COM
+BUCK OUT− → SHIELD Gnd, ESP32-CAM GND, HC-SR04 GND, MPU6050 GND, NEO-6M GND, RELAY DC−, BUZZER−, R2 (2k) end
+SHIELD A0 → HC-SR04 TRIG          SHIELD A1 ← HC-SR04 ECHO
+SHIELD A2 → RELAY IN              RELAY NO → BUZZER+
+SHIELD A4 ↔ MPU6050 SDA           SHIELD A5 → MPU6050 SCL
+SHIELD D0 ← NEO-6M TX
+SHIELD D9 ← ESP32-CAM U0T (GPIO1)
+SHIELD D10 → R1 1k → node → ESP32-CAM U0R (GPIO3);  node → R2 2k → GND
 SHIELD M1 → front-left motor   M2 → rear-left   M3 → rear-right   M4 → front-right
+ARDUINO UNO: no wires, the shield plugs onto it
 ```
 
 ## 5. Software setup
