@@ -7,7 +7,7 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
 
 ![Pothole detecting robot circuit diagram (Cirkit Designer)](circuit/circuit-diagram.png)
 
-*Full circuit. Open it in [Cirkit Designer](https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973) to zoom in on each pin. Every module connects to the L293D shield. The UNO is drawn next to it with no wires because the shield plugs straight onto it.*
+*Full circuit. Open it in [Cirkit Designer](https://app.cirkitdesigner.com/project/c698acef-d970-4b9e-9ab7-b6de86c6a973) to zoom in on each pin. Every module connects to the L293D shield. The UNO is drawn next to it with no wires because the shield plugs straight onto it. Wire colours are explained in section 4.9.*
 
 ```
             ┌───── 12 V 2600 mAh (3S Li-ion) ─────────┐
@@ -26,7 +26,7 @@ on a phone dashboard: live video, a map link for each hazard, and manual driving
 |---|---|
 | `PotholeRobot/PotholeRobot.ino` | Arduino UNO firmware: driving, sensing, GPS, relay, link to the camera |
 | `PotholeCam/PotholeCam.ino` | ESP32-CAM firmware: Wi-Fi dashboard, live video, photos and CSV log on microSD |
-| `circuit/circuit-diagram.png` | Picture of the full circuit (PNG, 3893 × 3523) |
+| `circuit/circuit-diagram.png` | Picture of the full circuit (PNG, 3892 × 3645) |
 | `circuit/PotholeRobot_12V.ckt` | Cirkit Designer circuit file (File → Import in Cirkit Designer) |
 | `README.md` | This guide |
 
@@ -201,6 +201,37 @@ SHIELD D10 → R1 1k → node → ESP32-CAM U0R (GPIO3);  node → R2 2k → GND
 SHIELD M1 → front-left motor   M2 → rear-left   M3 → rear-right   M4 → front-right
 ARDUINO UNO: no wires, the shield plugs onto it
 ```
+
+### 4.9 Wire colours and wiring order
+
+The drawing uses one colour per job. Using the same colours on the robot makes it easy to check.
+
+| Colour in the drawing | Used for |
+|---|---|
+| Orange | 12 V battery + |
+| Red | 5 V |
+| Black | Ground (including battery −) |
+| Yellow / grey | The two wires of each motor |
+| Blue | HC-SR04 TRIG → A0 |
+| Cyan | HC-SR04 ECHO → A1 |
+| Purple | Relay IN → A2 |
+| Dark green | MPU6050 SDA → A4 |
+| Light green | MPU6050 SCL → A5 |
+| Brown | GPS TX → D0 |
+| Pink | ESP32-CAM U0T → D9 |
+| Teal | D10 → R1 → ESP32-CAM U0R, and R2 |
+| Magenta | Relay NO → buzzer + |
+
+Wire in this order, with the battery **disconnected** until step 8:
+
+1. Plug the shield onto the UNO and remove the shield's `PWR` jumper.
+2. Motors to M1–M4 (yellow, grey).
+3. Battery, fuse, switch, `EXT_PWR` and buck input (orange, black). Leave the buck output empty.
+4. Connect the battery, set the buck to **5.0 V** with a multimeter, then disconnect the battery again.
+5. Buck output to the shield's 5V and Gnd, and to the ESP32-CAM (red, black).
+6. HC-SR04, relay, buzzer, MPU6050 and GPS: red and black first, then the signal wires.
+7. ESP32-CAM signal wires with R1 and R2 (pink, teal).
+8. Check every wire against the drawing, check that 5 V and Gnd are not shorted, then connect the battery.
 
 ## 5. Software setup
 
